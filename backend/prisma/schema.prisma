@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransactionStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  ERROR
+  VOIDED
+}
+
+enum DeliveryStatus {
+  PENDING
+  ASSIGNED
+  SHIPPED
+  DELIVERED
+}
+
+model Product {
+  id           String        @id @default(uuid())
+  name         String
+  description  String
+  priceInCents Int
+  imageUrl     String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  stock        Stock?
+  transactions Transaction[]
+}
+
+model Stock {
+  id        String   @id @default(uuid())
+  productId String   @unique
+  available Int
+  reserved  Int      @default(0)
+  updatedAt DateTime @updatedAt
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Customer {
+  id           String        @id @default(uuid())
+  name         String
+  email        String
+  phone        String
+  address      String
+  city         String
+  createdAt    DateTime      @default(now())
+  transactions Transaction[]
+  deliveries   Delivery[]
+}
+
+model Transaction {
+  id                   String            @id @default(uuid())
+  reference            String            @unique
+  customerId           String
+  productId            String
+  quantity             Int               @default(1)
+  productAmountInCents Int
+  baseFeeInCents       Int
+  deliveryFeeInCents   Int
+  totalInCents         Int
+  status                 TransactionStatus @default(PENDING)
+  providerTransactionId  String?
+  paymentMethod          String            @default("CARD")
+  lastError            String?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  customer             Customer          @relation(fields: [customerId], references: [id])
+  product              Product           @relation(fields: [productId], references: [id])
+  delivery             Delivery?
+
+  @@index([customerId])
+  @@index([productId])
+  @@index([status])
+}
+
+model Delivery {
+  id            String         @id @default(uuid())
+  transactionId String         @unique
+  customerId    String
+  address       String
+  city          String
+  status        DeliveryStatus @default(PENDING)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  transaction   Transaction    @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  customer      Customer       @relation(fields: [customerId], references: [id])
+
+  @@index([customerId])
+}

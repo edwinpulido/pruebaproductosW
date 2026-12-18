@@ -1,0 +1,75 @@
+{
+  "info": {
+    "name": "Payment Checkout API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection for the payment checkout API"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api" },
+    { "key": "productId", "value": "" },
+    { "key": "customerId", "value": "" },
+    { "key": "transactionId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Products - List",
+      "request": { "method": "GET", "url": "{{baseUrl}}/products" }
+    },
+    {
+      "name": "Products - Get by id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/products/{{productId}}" }
+    },
+    {
+      "name": "Stock - List",
+      "request": { "method": "GET", "url": "{{baseUrl}}/stock" }
+    },
+    {
+      "name": "Stock - Get by product",
+      "request": { "method": "GET", "url": "{{baseUrl}}/stock/{{productId}}" }
+    },
+    {
+      "name": "Customers - Create",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ana Perez\",\n  \"email\": \"ana.perez@example.com\",\n  \"phone\": \"3001234567\",\n  \"address\": \"Calle 123 #45-67\",\n  \"city\": \"Bogota\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Customers - Get by id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/customers/{{customerId}}" }
+    },
+    {
+      "name": "Payments - Acceptance token",
+      "request": { "method": "GET", "url": "{{baseUrl}}/payments/acceptance-token" }
+    },
+    {
+      "name": "Transactions - Checkout",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/transactions/checkout",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 1,\n  \"acceptanceToken\": \"<ACCEPTANCE_TOKEN>\",\n  \"customer\": {\n    \"name\": \"Ana Perez\",\n    \"email\": \"ana.perez@example.com\",\n    \"phone\": \"3001234567\",\n    \"address\": \"Calle 123 #45-67\",\n    \"city\": \"Bogota\"\n  },\n  \"card\": {\n    \"number\": \"4242424242424242\",\n    \"cvc\": \"123\",\n    \"expMonth\": \"12\",\n    \"expYear\": \"29\",\n    \"cardHolder\": \"ANA PEREZ\",\n    \"installments\": 1\n  }\n}"
+        }
+      }
+    },
+    {
+      "name": "Transactions - Get by id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/transactions/{{transactionId}}" }
+    },
+    {
+      "name": "Deliveries - Get by id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/deliveries/{{deliveryId}}" }
+    },
+    {
+      "name": "Deliveries - Get by transaction",
+      "request": { "method": "GET", "url": "{{baseUrl}}/deliveries/transaction/{{transactionId}}" }
+    }
+  ]
+}

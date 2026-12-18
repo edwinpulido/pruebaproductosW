@@ -1,0 +1,2 @@
+-- Column was already named provider_transaction_id in the initial migration.
+-- Kept as a no-op for databases that applied the earlier init migration.
